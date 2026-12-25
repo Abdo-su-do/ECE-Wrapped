@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EC28 WRAPPED 2026 — Electronics & Communications Engineering</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Spotify-style English Display + 5 Top Arabic Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800;900&family=Cairo:wght@400;600;700;800;900&family=Changa:wght@400;600;700;800&family=Outfit:wght@400;600;700;800;900&family=Readex+Pro:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       CUSTOMIZABLE CSS VARIABLES & TYPOGRAPHY
+       Change --font-ar directly here OR via CONFIG.arabicFont in the <script>
+       ========================================================================= */
+    :root {
+      --font-display: 'Syne', 'Outfit', sans-serif;
+      --font-sans: 'Outfit', 'Space Grotesk', sans-serif;
+      --font-mono: 'Space Grotesk', monospace;
+      --font-ar: 'Alexandria', sans-serif;
+      --ambient-color: #1DB954;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #050507;
+      font-family: var(--font-sans);
+      color: #ffffff;
+    }
+
+    .font-display { font-family: var(--font-display); }
+    .font-mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .font-ar {
+      font-family: var(--font-ar);
+      direction: rtl;
+      unicode-bidi: isolate;
+    }
+
+    /* =========================================================================
+       DESKTOP AMBIENT BACKDROP & 9:16 STORY STAGE
+       ========================================================================= */
+    #ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(circle at 50% 45%, var(--ambient-color) 0%, #050507 72%);
+      opacity: 0.42;
+      filter: blur(70px);
+      transition: background 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    #app-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #story-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 440px;
+      max-height: 860px;
+      overflow: hidden;
+      background: #0a0a0c;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    @media (min-width: 520px) {
+      #story-stage {
+        height: min(92dvh, 840px);
+        width: calc(min(92dvh, 840px) * 9 / 16);
+        max-width: 450px;
+        border-radius: 28px;
+      }
+    }
+
+    /* =========================================================================
+       SLIDE TRANSITIONS & LAYOUT
+       ========================================================================= */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 68px 20px 64px 20px;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.04);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: none;
+    }
+
+    .slide::-webkit-scrollbar { display: none; }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+      z-index: 5;
+    }
+
+    /* Subtle noise texture overlay for authentic Spotify print grain */
+    .grain-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* =========================================================================
+       STAGGERED ENTRANCE ANIMATIONS (Triggered when .slide.active)
+       ========================================================================= */
+    .anim-item {
+      opacity: 0;
+      transform: translateY(24px) scale(0.96);
+    }
+
+    .slide.active .anim-item {
+      animation: slamIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .slide.active .anim-pop {
+      animation: elasticPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .slide.active .anim-flip {
+      animation: cardFlipIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .d-1 { animation-delay: 0.08s !important; }
+    .d-2 { animation-delay: 0.18s !important; }
+    .d-3 { animation-delay: 0.28s !important; }
+    .d-4 { animation-delay: 0.38s !important; }
+    .d-5 { animation-delay: 0.48s !important; }
+    .d-6 { animation-delay: 0.58s !important; }
+    .d-7 { animation-delay: 0.68s !important; }
+
+    @keyframes slamIn {
+      0% { opacity: 0; transform: translateY(26px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes elasticPop {
+      0% { opacity: 0; transform: scale(0.45) rotate(-6deg); }
+      70% { opacity: 1; transform: scale(1.07) rotate(2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(var(--rot, 0deg)); }
+    }
+
+    @keyframes cardFlipIn {
+      0% { opacity: 0; transform: perspective(700px) rotateX(-28deg) translateY(20px); }
+      100% { opacity: 1; transform: perspective(700px) rotateX(0deg) translateY(0); }
+    }
+
+    /* =========================================================================
+       SLIDE-SPECIFIC KEYFRAMES & EFFECTS
+       ========================================================================= */
+    /* Glitch title */
+    .glitch-text {
+      position: relative;
+      text-shadow: -2px 0 #ff0055, 2px 0 #00f0ff;
+      animation: glitchJitter 3.2s infinite;
+    }
+    @keyframes glitchJitter {
+      0%, 92%, 100% { transform: translate(0); text-shadow: -2px 0 #ff0055, 2px 0 #00f0ff; }
+      94% { transform: translate(-2px, 1px); text-shadow: 3px 0 #1DB954, -3px 0 #ff0055; }
+      96% { transform: translate(2px, -1px); text-shadow: -3px 0 #00f0ff, 3px 0 #ffe600; }
+      98% { transform: translate(-1px, 0); text-shadow: 2px 0 #ff0055, -2px 0 #1DB954; }
+    }
+
+    /* DSP Horror Screen Shake */
+    .slide.active.dsp-shake {
+      animation: dspEntryShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    @keyframes dspEntryShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-6px, 3px, 0); }
+      30% { transform: translate3d(6px, -4px, 0); }
+      45% { transform: translate3d(-5px, -2px, 0); }
+      60% { transform: translate3d(4px, 3px, 0); }
+      75% { transform: translate3d(-2px, 1px, 0); }
+    }
+
+    /* Danger strobe pulse */
+    @keyframes dangerStrobe {
+      0%, 100% { box-shadow: 0 0 12px rgba(255, 23, 68, 0.6), inset 0 0 10px rgba(255, 23, 68, 0.25); }
+      50% { box-shadow: 0 0 28px rgba(255, 23, 68, 1), inset 0 0 18px rgba(255, 23, 68, 0.5); }
+    }
+    .danger-badge {
+      animation: dangerStrobe 1.4s ease-in-out infinite;
+    }
+
+    /* Embedded 120 Projects Shake & Glow */
+    @keyframes project120Pulse {
+      0%, 100% { transform: scale(1) rotate(-1deg); text-shadow: 0 0 18px rgba(34, 197, 94, 0.85); }
+      50% { transform: scale(1.06) rotate(1.5deg); text-shadow: 0 0 34px rgba(74, 222, 128, 1); }
+    }
+    .highlight-120 {
+      animation: project120Pulse 1.5s ease-in-out infinite;
+    }
+
+    /* Animated SVG wave scroll */
+    @keyframes waveShift {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .wave-track {
+      width: 200%;
+      animation: waveShift 6s linear infinite;
+    }
+    .wave-track-fast {
+      width: 200%;
+      animation: waveShift 2.6s linear infinite;
+    }
+
+    /* Acoustic concentric rings */
+    @keyframes ringExpand {
+      0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.7; }
+      100% { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
+    }
+    .acoustic-ring {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      width: 260px;
+      height: 260px;
+      border-radius: 9999px;
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      animation: ringExpand 3.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      pointer-events: none;
+    }
+
+    /* Floating nodes for Data Structures */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .float-slow { animation: floatSlow 4s ease-in-out infinite; }
+
+    /* Villain Slam Reveal */
+    @keyframes villainSlam {
+      0% { opacity: 0; transform: scale(2.8) rotate(-8deg); filter: blur(8px); }
+      60% { opacity: 1; transform: scale(0.92) rotate(2deg); filter: blur(0); }
+      80% { transform: scale(1.05) rotate(-1deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .villain-slam {
+      animation: villainSlam 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Aurora floating glow */
+    @keyframes auroraDrift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(18px, -22px) scale(1.12); }
+    }
+    .aurora-orb { animation: auroraDrift 7s ease-in-out infinite; }
+
+    /* Progress bar fill */
+    .bar-fill {
+      width: 0%;
+      transition: width 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* =========================================================================
+       ARABIC COMMENT CARD (RTL)
+       ========================================================================= */
+    .ar-comment-box {
+      direction: rtl;
+      font-family: var(--font-ar);
+      background: rgba(10, 10, 14, 0.48);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-right: 4px solid var(--accent-bar, #1DB954);
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: right;
+      line-height: 1.65;
+    }
+
+    /* =========================================================================
+       TOP PROGRESS BARS & CONTROLS
+       ========================================================================= */
+    .progress-segment {
+      flex: 1;
+      height: 3.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffffff;
+      border-radius: 999px;
+    }
+    .progress-segment.done .progress-fill { width: 100%; }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Desktop Glow -->
+  <div id="ambient-bg"></div>
+
+  <div id="app-wrapper">
+    <!-- 9:16 Spotify Wrapped Story Stage -->
+    <main id="story-stage" aria-label="EC28 Wrapped 2026 Story">
+      <div class="grain-overlay"></div>
+      <canvas id="confetti-canvas"></canvas>
+
+      <!-- TOP HEADER: Segmented Progress Bars + Controls -->
+      <header class="absolute top-0 left-0 right-0 z-40 px-3.5 pt-3 pb-2 bg-gradient-to-b from-black/70 via-black/30 to-transparent">
+        <!-- 11 Progress Segments -->
+        <div id="progress-bars" class="flex gap-1 mb-2.5"></div>
+
+        <!-- Top Mini Bar: Brand + Pause/Play + Font Picker -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#1DB954] animate-pulse"></span>
+            <span class="text-[11px] font-bold tracking-widest uppercase text-white/90">EC28 WRAPPED '26</span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <!-- Arabic Font Live Switcher (controlled by CONFIG.showFontPicker) -->
+            <div id="font-picker-wrap" class="relative">
+              <button id="font-picker-btn" type="button"
+                class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-[11px] font-semibold text-white transition"
+                title="Change Arabic Font">
+                <span>Aa</span>
+                <span class="font-ar text-[11px]" id="active-font-label">الخط</span>
+              </button>
+              <div id="font-picker-menu"
+                class="hidden absolute right-0 mt-1.5 w-44 rounded-2xl bg-neutral-950/95 border border-white/15 shadow-2xl backdrop-blur-xl p-1.5 z-50">
+                <div class="text-[10px] uppercase tracking-wider text-white/50 px-2.5 py-1">Arabic Font Preview</div>
+                <button type="button" data-ar-font="Alexandria" class="font-opt w-full text-right px-2.5 py-1.5 rounded-xl text-xs hover:bg-white/10 transition flex justify-between items-center">
+                  <span class="text-white/60 text-[10px]">Alexandria</span>
+                  <span style="font-family: 'Alexandria', sans-serif;" class="font-bold">إلكسندريا</span>
+                </button>
+                <button type="button" data-ar-font="Cairo" class="font-opt w-full text-right px-2.5 py-1.5 rounded-xl text-xs hover:bg-white/10 transition flex justify-between items-center">
+                  <span class="text-white/60 text-[10px]">Cairo</span>
+                  <span style="font-family: 'Cairo', sans-serif;" class="font-bold">كايرو</span>
+                </button>
+                <button type="button" data-ar-font="Tajawal" class="font-opt w-full text-right px-2.5 py-1.5 rounded-xl text-xs hover:bg-white/10 transition flex justify-between items-center">
+                  <span class="text-white/60 text-[10px]">Tajawal</span>
+                  <span style="font-family: 'Tajawal', sans-serif;" class="font-bold">تجوال</span>
+                </button>
+                <button type="button" data-ar-font="Changa" class="font-opt w-full text-right px-2.5 py-1.5 rounded-xl text-xs hover:bg-white/10 transition flex justify-between items-center">
+                  <span class="text-white/60 text-[10px]">Changa</span>
+                  <span style="font-family: 'Changa', sans-serif;" class="font-bold">شانجا</span>
+                </button>
+                <button type="button" data-ar-font="Readex Pro" class="font-opt w-full text-right px-2.5 py-1.5 rounded-xl text-xs hover:bg-white/10 transition flex justify-between items-center">
+                  <span class="text-white/60 text-[10px]">Readex Pro</span>
+                  <span style="font-family: 'Readex Pro', sans-serif;" class="font-bold">ريديكس برو</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Auto-play Pause/Resume Button -->
+            <button id="pause-btn" type="button"
+              class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md flex items-center justify-center text-white transition"
+              aria-label="Pause or Play">
+              <svg id="icon-pause" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+              <svg id="icon-play" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+
+            <!-- Sound Effects Mute/Unmute Button -->
+            <button id="sfx-btn" type="button"
+              class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md flex items-center justify-center text-white transition"
+              aria-label="Toggle Sound Effects" title="Toggle Sound Effects">
+              <svg id="icon-sfx-on" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <svg id="icon-sfx-off" class="w-3.5 h-3.5 hidden text-red-400" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- =====================================================================
+           SLIDE 1: INTRO — EC28 WRAPPED 2026
+           ===================================================================== -->
+      <section class="slide active" data-ambient="#1DB954" style="background: radial-gradient(circle at 20% 15%, #1DB954 0%, #0b2416 42%, #070709 100%);">
+        <!-- Animated Oscilloscope Background -->
+        <div class="absolute inset-0 overflow-hidden pointer-events-none opacity-35">
+          <svg class="wave-track absolute top-[22%] left-0 h-32" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,60 Q75,5 150,60 T300,60 T450,60 T600,60 T750,60 T900,60 T1050,60 T1200,60"
+              fill="none" stroke="#1DB954" stroke-width="3.5" />
+          </svg>
+          <svg class="wave-track-fast absolute top-[25%] left-0 h-32 opacity-60" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,60 Q50,115 100,60 T200,60 T300,60 T400,60 T500,60 T600,60 T700,60 T800,60 T900,60 T1000,60 T1100,60 T1200,60"
+              fill="none" stroke="#a3ff12" stroke-width="2" />
+          </svg>
+        </div>
+
+        <div class="relative z-10 flex-1 flex flex-col justify-between py-4">
+          <div class="anim-item d-1">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-bold tracking-widest uppercase text-[#a3ff12]">
+              <span>⚡</span> Official Cohort Edition
+            </span>
+          </div>
+
+          <div class="my-auto text-center">
+            <p class="anim-item d-1 text-xs uppercase tracking-[0.28em] text-white/75 mb-2 font-semibold">
+              Electronics &amp; Communications Engineering
+            </p>
+            <h1 class="anim-item d-2 font-display font-extrabold text-5xl sm:text-6xl leading-[0.95] tracking-tight glitch-text">
+              EC28<br/>WRAPPED
+            </h1>
+            <div class="anim-item d-3 inline-block mt-4 px-5 py-1.5 rounded-full bg-[#1DB954] text-black font-display font-extrabold text-2xl tracking-wider shadow-[0_0_30px_rgba(29,185,84,0.6)]">
+              2026
+            </div>
+
+            <!-- Intro Editable Arabic Subtitle -->
+            <div class="anim-item d-4 mt-6 ar-comment-box text-center" style="--accent-bar: #1DB954;">
+              <p class="text-sm sm:text-base font-semibold text-white/95" data-config-text="introComment"></p>
+            </div>
+          </div>
+
+          <div class="anim-item d-5 flex flex-col items-center gap-3">
+            <button id="start-btn" type="button"
+              class="w-full py-3.5 px-6 rounded-full bg-white text-black font-bold text-base shadow-[0_10px_35px_rgba(29,185,84,0.45)] hover:scale-[1.02] active:scale-[0.98] transition flex items-center justify-center gap-2.5">
+              <span class="font-ar font-extrabold">ابدأ الرحلة</span>
+              <span class="text-black/40">•</span>
+              <span>Start Wrapped 🔊</span>
+            </button>
+            <p class="text-[11px] text-white/50">Turn sound on • Tap left / right or swipe to navigate</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 2: TOTAL HOURS ACROSS ALL SUBJECTS
+           ===================================================================== -->
+      <section class="slide" data-ambient="#a855f7" style="background: linear-gradient(155deg, #2e0249 0%, #570a57 48%, #12041f 100%);">
+        <div class="relative z-10 flex-1 flex flex-col justify-between gap-3">
+          <div>
+            <span class="anim-item d-1 inline-block px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[11px] font-bold uppercase tracking-widest">
+              ⏱️ The Grand Total
+            </span>
+            <h2 class="anim-item d-2 font-display text-2xl font-extrabold mt-2 leading-tight">
+              Your 2026 Academic Grind
+            </h2>
+          </div>
+
+          <!-- Giant Odometer Counter -->
+          <div class="anim-item d-2 text-center py-3 px-4 rounded-3xl bg-black/35 border border-white/15 backdrop-blur-md">
+            <div class="flex items-baseline justify-center gap-1.5">
+              <span class="counter font-display font-extrabold text-6xl text-[#d8ff3e] tracking-tight" data-target="165.3" data-decimals="1">0</span>
+              <span class="text-xl font-bold text-white/80">HRS</span>
+            </div>
+            <p class="font-ar text-xs sm:text-sm text-fuchsia-200/90 mt-1 font-semibold">
+              165 ساعة و 20 دقيقة • 9,920 دقيقة
+            </p>
+          </div>
+
+          <!-- Animated Horizontal Bar Breakdown -->
+          <div class="anim-item d-3 space-y-2.5 bg-black/30 rounded-2xl p-3.5 border border-white/10">
+            <!-- Lectures -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span>🎓 Lectures <span class="text-white/60">(61)</span></span>
+                <span class="font-mono-num text-[#d8ff3e]"><span class="counter" data-target="101.7" data-decimals="1">0</span> hrs</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+                <div class="bar-fill h-full rounded-full bg-gradient-to-r from-[#d8ff3e] to-[#1DB954]" data-width="100%"></div>
+              </div>
+            </div>
+            <!-- Sections -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span>📝 Sections <span class="text-white/60">(24)</span></span>
+                <span class="font-mono-num text-cyan-300"><span class="counter" data-target="40.0" data-decimals="1">0</span> hrs</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+                <div class="bar-fill h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500" data-width="39%"></div>
+              </div>
+            </div>
+            <!-- Labs -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span>🔬 Labs <span class="text-white/60">(10)</span></span>
+                <span class="font-mono-num text-pink-300"><span class="counter" data-target="16.7" data-decimals="1">0</span> hrs</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+                <div class="bar-fill h-full rounded-full bg-gradient-to-r from-pink-500 to-rose-400" data-width="16.5%"></div>
+              </div>
+            </div>
+            <!-- Exams -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span>🔥 Exams <span class="text-white/60">(6 Mids + 1 Final Lab)</span></span>
+                <span class="font-mono-num text-amber-300"><span class="counter" data-target="7.0" data-decimals="1">0</span> hrs</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+                <div class="bar-fill h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500" data-width="9%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editable Arabic Comment -->
+          <div class="anim-item d-4 ar-comment-box" style="--accent-bar: #d8ff3e;">
+            <p class="text-xs sm:text-sm font-medium text-white/95" data-config-text="totalHoursComment"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 3: DSP — THE MOST FEARED SUBJECT (HARDEST HORROR THEME)
+           ===================================================================== -->
+      <section class="slide dsp-shake" data-ambient="#ff1744" style="background: radial-gradient(circle at 50% 20%, #4a000d 0%, #140004 52%, #000000 100%);">
+        <!-- Frantic Red ECG / DSP Waveform -->
+        <div class="absolute inset-0 overflow-hidden pointer-events-none opacity-45">
+          <svg class="wave-track-fast absolute top-[18%] left-0 h-28" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <polyline fill="none" stroke="#ff1744" stroke-width="3"
+              points="0,60 80,60 100,15 120,105 140,60 220,60 245,10 265,110 290,60 400,60 420,15 440,105 460,60 600,60 680,60 700,15 720,105 740,60 820,60 845,10 865,110 890,60 1000,60 1020,15 1040,105 1060,60 1200,60" />
+          </svg>
+        </div>
+
+        <div class="relative z-10 flex-1 flex flex-col justify-between gap-3">
+          <div>
+            <!-- Pulsing Danger Strobe Badge -->
+            <div class="anim-item d-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ff1744]/20 border border-[#ff1744] text-[#ff5252] text-[11px] font-extrabold tracking-wider uppercase danger-badge">
+              <span>⚠️</span>
+              <span>THE MOST FEARED SUBJECT • <span class="font-ar">أخطر مادة في الترم</span></span>
+            </div>
+            <h2 class="anim-item d-2 font-display text-5xl font-extrabold mt-3 tracking-tight text-white drop-shadow-[0_0_20px_rgba(255,23,68,0.85)]">
+              DSP
+            </h2>
+            <p class="anim-item d-2 text-xs uppercase tracking-[0.22em] text-red-400/90 font-bold">
+              Digital Signal Processing • Boss Level
+            </p>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="anim-item d-3 bg-black/65 border border-red-500/40 rounded-2xl p-3.5">
+              <div class="text-3xl font-display font-extrabold text-[#ff1744]">
+                <span class="counter" data-target="17">0</span>
+              </div>
+              <div class="text-xs font-bold text-white mt-0.5">Lectures</div>
+              <div class="text-[11px] text-red-300/80 font-mono-num">28.3 hrs of pure pain</div>
+            </div>
+
+            <div class="anim-item d-3 bg-black/65 border border-red-500/40 rounded-2xl p-3.5 relative">
+              <div class="text-3xl font-display font-extrabold text-white">
+                ~<span class="counter" data-target="10">0</span>
+              </div>
+              <div class="text-xs font-bold text-white mt-0.5">Sections</div>
+              <span class="font-ar inline-block mt-1 px-2 py-0.5 rounded-md bg-red-600/35 border border-red-400/40 text-[10px] text-red-200 font-bold">
+                مشعارف بصراحة بس تقريبا يعني
+              </span>
+            </div>
+
+            <div class="anim-item d-4 bg-black/65 border border-red-500/40 rounded-2xl p-3.5">
+              <div class="text-3xl font-display font-extrabold text-amber-400">
+                <span class="counter" data-target="2">0</span>
+              </div>
+              <div class="text-xs font-bold text-white mt-0.5">Midterm Exams</div>
+            </div>
+
+            <div class="anim-item d-4 bg-black/65 border border-red-500/40 rounded-2xl p-3.5">
+              <div class="text-3xl font-display font-extrabold text-red-300">
+                <span class="counter" data-target="3">0</span>
+              </div>
+              <div class="text-xs font-bold text-white mt-0.5">Labs</div>
+            </div>
+          </div>
+
+          <!-- Editable Arabic Comment -->
+          <div class="anim-item d-5 ar-comment-box" style="--accent-bar: #ff1744; background: rgba(30, 0, 6, 0.72);">
+            <p class="text-xs sm:text-sm font-medium text-red-50" data-config-text="dspComment">You know what to do:Verifiy by matlab</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 4: ANALOG — ELECTRIC CYAN + HOT MAGENTA RETRO-WAVE
+           ===================================================================== -->
+      <section class="slide" data-ambient="#06b6d4" style="background: linear-gradient(155deg, #083344 0%, #3b0764 55%, #831843 100%);">
+        <!-- Animated Modulated Sine Wave -->
+        <div class="absolute inset-0 overflow-hidden pointer-events-none opacity-30">
+          <svg class="wave-track absolute bottom-[26%] left-0 h-32" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,60 Q30,10 60,60 T120,60 T180,60 T240,60 T300,60 T360,60 T420,60 T480,60 T540,60 T600,60 T660,60 T720,60 T780,60 T840,60 T900,60 T960,60 T1020,60 T1080,60 T1140,60 T1200,60"
+              fill="none" stroke="#22d3ee" stroke-width="3" />
+          </svg>
+        </div>
+
+        <div class="relative z-10 flex-1 flex flex-col justify-between gap-3">
+          <div>
+            <span class="anim-item d-1 inline-block px-3 py-1 rounded-full bg-cyan-400/20 border border-cyan-300/40 text-cyan-200 text-[11px] font-bold uppercase tracking-widest">
+              📡 AM / FM &amp; Noise
+            </span>
+            <h2 class="anim-item d-2 font-display text-4xl font-extrabold mt-2 text-white">
+              ANALOG
+            </h2>
+          </div>
+
+          <!-- Highlight Card: 9 Lectures -> 15 PDF!! -->
+          <div class="anim-item d-2 relative bg-black/40 border border-cyan-400/40 rounded-3xl p-4 backdrop-blur-md">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-4xl font-display font-extrabold text-cyan-300">
+                  <span class="counter" data-target="9">0</span>
+                </div>
+                <div class="text-sm font-bold text-white">Lectures</div>
+              </div>
+              <!-- Giant Pop Sticker -->
+              <div class="anim-item anim-pop d-4 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-pink-500 to-fuchsia-600 text-white shadow-[0_8px_25px_rgba(236,72,153,0.6)] font-ar font-extrabold text-sm sm:text-base" style="--rot: -5deg;">
+                لكن 15 PDF!! 📄🔥
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary Stats -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="anim-item d-3 bg-black/35 border border-white/15 rounded-2xl p-3">
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-2xl font-display font-extrabold text-white">~<span class="counter" data-target="6">0</span></span>
+                <span class="font-ar text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/25 text-cyan-200 font-bold">تقديري</span>
+              </div>
+              <div class="text-xs font-semibold text-white/80">Sections</div>
+            </div>
+            <div class="anim-item d-3 bg-black/35 border border-white/15 rounded-2xl p-3">
+              <div class="text-2xl font-display font-extrabold text-pink-300"><span class="counter" data-target="4">0</span></div>
+              <div class="text-xs font-semibold text-white/80">Labs</div>
+            </div>
+            <div class="anim-item d-4 bg-black/35 border border-white/15 rounded-2xl p-3">
+              <div class="text-2xl font-display font-extrabold text-cyan-300"><span class="counter" data-target="2">0</span></div>
+              <div class="text-xs font-semibold text-white/80">Projects</div>
+            </div>
+            <div class="anim-item d-4 bg-black/35 border border-white/15 rounded-2xl p-3">
+              <div class="text-2xl font-display font-extrabold text-amber-300"><span class="counter" data-target="1">0</span></div>
+              <div class="text-xs font-semibold text-white/80">Midterm</div>
+            </div>
+          </div>
+
+          <!-- Editable Arabic Comment -->
+          <div class="anim-item d-5 ar-comment-box" style="--accent-bar: #22d3ee;">
+            <p class="text-xs sm:text-sm font-medium text-white/95" data-config-text="analogComment">كل ده وانالوج امال لو كانت ديجيتال بقى ه ه ه ه</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 5: EMBEDDED SYSTEMS — MATRIX GREEN + 120 PROJECTS HIGHLIGHT
+           ===================================================================== -->
+      <section class="slide" data-ambient="#22c55e" style="background: radial-gradient(circle at 80% 15%, #064e3b 0%, #052e16 42%, #040a07 100%);">
+        <!-- Circuit Board Trace SVG -->
+        <div class="absolute inset-0 pointer-events-none opacity-20">
+          <svg class="w-full h-full" viewBox="0 0 400 700" fill="none">
+            <path d="M40 0 V140 L110 210 H240 L290 260 V420" stroke="#4ade80" stroke-width="2" />
+            <circle cx="40" cy="140" r="5" fill="#4ade80" />
+            <circle cx="290" cy="420" r="5" fill="#4ade80" />
+            <path d="M360 80 H260 L210 130 V290 L140 360 V600" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="6 6" />
+          </svg>
+        </div>
+
+        <div class="relative z-10 flex-1 flex flex-col justify-between gap-3">
+          <div>
+            <span class="anim-item d-1 inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold uppercase tracking-widest">
+              🔌 0xDEADBEEF • Hardware
+            </span>
+            <h2 class="anim-item d-2 font-display text-4xl font-extrabold mt-2 text-white">
+              EMBEDDED
+            </h2>
+          </div>
+
+          <!-- COMEDIC HERO: 120 PROJECTS -->
+          <div class="anim-item d-2 text-center py-4 px-4 rounded-3xl bg-emerald-950/70 border-2 border-emerald-400/60 shadow-[0_0_40px_rgba(34,197,94,0.28)]">
+            <div class="text-[11px] uppercase tracking-[0.25em] text-emerald-300 font-bold mb-1">
+              Wait... Seriously?!
+            </div>
+            <div class="highlight-120 font-display font-extrabold text-7xl text-[#4ade80] leading-none">
+              <span class="counter" data-target="120">0</span>
+            </div>
+            <div class="text-lg font-extrabold text-white tracking-wider uppercase mt-1">
+              PROJECTS 💀⚡
+            </div>
+          </div>
+
+          <!-- Other Stats -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="anim-item d-3 bg-black/45 border border-emerald-500/30 rounded-2xl p-3 text-center">
+              <div class="text-2xl font-display font-extrabold text-white"><span class="counter" data-target="8">0</span></div>
+              <div class="text-[11px] font-bold text-white/80">Lectures</div>
+              <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 text-[10px] font-extrabold">19 PDF!!</span>
+            </div>
+            <div class="anim-item d-4 bg-black/45 border border-emerald-500/30 rounded-2xl p-3 text-center">
+              <div class="text-2xl font-display font-extrabold text-emerald-300"><span class="counter" data-target="8">0</span></div>
+              <div class="text-[11px] font-bold text-white/80">Sections</div>
+            </div>
+            <div class="anim-item d-4 bg-black/45 border border-emerald-500/30 rounded-2xl p-3 text-center">
+              <div class="text-2xl font-display font-extrabold text-amber-300"><span class="counter" data-target="1">0</span></div>
+              <div class="text-[11px] font-bold text-white/80">Midterm</div>
+            </div>
+          </div>
+
+          <!-- Editable Arabic Comment -->
+          <div class="anim-item d-5 ar-comment-box" style="--accent-bar: #4ade80;">
+            <p class="text-xs sm:text-sm font-medium text-emerald-50" data-config-text="embeddedComment">Embarcadero C++ builder</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 6: DATA STRUCTURES — DEEP VIOLET + ACID LIME
+           ===================================================================== -->
+      <section class="slide" data-ambient="#8b5cf6" style="background: linear-gradient(160deg, #1e1b4b 0%, #3b0764 55%, #0f172a 100%);">
+        <!-- Floating Binary Tree SVG -->
+        <div class="absolute top-14 right-3 pointer-events-none opacity-30 float-slow">
+          <svg width="130" height="110" viewBox="0 0 130 110" fill="none">
+            <line x1="65" y1="20" x2="32" y2="55" stroke="#bef264" stroke-width="2"/>
+            <line x1="65" y1="20" x2="98" y2="55" stroke="#bef264" stroke-width="2"/>
+            <line x1="32" y1="55" x2="18" y2="90" stroke="#a78bfa" stroke-width="2"/>
+            <line x1="32" y1="55" x2="48" y2="90" stroke="#a78bfa" stroke-width="2"/>
+            <circle cx="65" cy="20" r="10" fill="#bef264"/>
+            <circle cx="32" cy="55" r="9" fill="#a78bfa"/>
+            <circle cx="98" cy="55" r="9" fill="#a78bfa"/>
+            <circle cx="18" cy="90" r="7" fill="#38bdf8"/>
+            <circle cx="48" cy="90" r="7" fill="#38bdf8"/>
+          </svg>
+        </div>
+
+        <div class="relative z-10 flex-1 flex flex-col justify-between gap-3">
+          <div>
+            <span class="anim-item d-1 inline-block px-3 py-1 rounded-full bg-lime-400/20 border border-lime-300/40 text-lime-200 text-[11px] font-bold uppercase tracking-widest">
+              🌳 O(n log n) Vibes
+            </span>
+            <h2 class="anim-item d-2 font-display text-3xl sm:text-4xl font-extrabold mt-2 leading-tight">
+              DATA<br/>STRUCTURES
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="anim-item d-2 bg-black/40 border border-violet-400/35 rounded-2xl p-4">
+              <div class="text-4xl font-display font-extrabold text-[#bef264]">
+                <span class="counter" data-target="12">0</span>
+              </div>
+              <div class="text-xs font-bold text-white mt-1">Lectures</div>
+            </div>
+            <div class="anim-item d-3 bg-black/40 border border-violet-400/35 rounded-2xl p-4">
+              <div class="text-4xl font-display font-extrabold text-fuchsia-300">
+                <span class="counter" data-target="6">0</span>
+              </div>
+              <div class="text-xs font-bold text-white mt-1">Quizzes</div>
+            </div>
+            <div class="anim-item d-3 bg-black/40 border border-violet-400/35 rounded-2xl p-4">
+              <div class="text-4xl font-display font-extrabold text-cyan-300">
+                <span class="counter" data-target="4">0</span>
+              </div>
+              <div class="text-xs font-bold text-white mt-1">Assignments</div>
+            </div>
+            <div class="anim-item d-4 bg-black/40 border border-violet-400/35 rounded-2xl p-4">
+              <div class="text-4xl font-display font-extrabold text-amber-300">
+                <span class="counter" data-target="1">0</span>
+              </div>
+              <div class="text-xs font-bold text-white mt-1">Midterm</div>
+            </div>
+          </div>
+
+          <!-- Editable Arabic Comment -->
+          <div class="anim-item d-5 ar-comment-box" style="--accent-bar: #bef264;">
+            <p class="text-xs sm:text-sm font-medium text-white/95" data-config-text="dsComment">يبخت اللي سجل ميكاترونكس</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 7: MECHATRONICS — TIMED LOADING JOKE SLIDE
+           ===================================================================== -->
+      <section class="slide" id="slide-mechatronics" data-ambient="#f97316" style="background: linear-gradient(155deg, #18181b 0%, #431407 55%, #09090b 100%);">
+        <div class="relative z-10 flex-1 flex flex-col justify-between gap-4">
+          <div>
+            <span class="anim-item d-1 inline-block px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/40 text-orange-200 text-[11px] font-bold uppercase tracking-widest">
+              ⚙️ Elective Check
+            </span>
+            <h2 class="anim-item d-2 font-display text-3xl sm:text-4xl font-extrabold mt-2">
+              MECHATRONICS
+            </h2>
+          </div>
+
+          <!-- Dynamic Stage: Loading State -> Comic Reveal -->
+          <div class="my-auto">
+            <!-- Phase 1: Loading -->
+            <div id="mecha-loading" class="text-center py-8 px-4 rounded-3xl bg-black/45 border border-orange-400/30">
+              <div class="w-12 h-12 mx-auto rounded-full border-4 border-orange-500/25 border-t-orange-400 animate-spin mb-4"></div>
+              <p class="font-ar text-sm font-bold text-orange-200 mb-3">
+                جاري حساب ساعات الميكاترونكس...
+              </p>
+              <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden">
+                <div id="mecha-bar" class="h-full bg-gradient-to-r from-orange-400 to-amber-300 rounded-full transition-all duration-1000" style="width: 12%;"></div>
+              </div>
+              <div class="font-mono-num text-xs text-orange-300/80 mt-2 font-bold" id="mecha-pct">12%</div>
+            </div>
+
+            <!-- Phase 2: Reveal -->
+            <div id="mecha-reveal" class="hidden text-center py-7 px-5 rounded-3xl bg-gradient-to-br from-orange-500/25 to-amber-500/15 border-2 border-orange-400 shadow-[0_0_40px_rgba(249,115,22,0.35)]">
+              <div class="text-6xl mb-3">🤷‍♂️</div>
+              <h3 class="font-ar text-2xl sm:text-3xl font-extrabold text-white leading-snug">
+                معرفش والله مسجلتهاش 
+              </h3>
+              <p class="text-xs text-orange-200/80 mt-2 font-mono-num uppercase tracking-widest">
+                ERROR 404 • COURSE NOT FOUND
+              </p>
+            </div>
+          </div>
+
+          <!-- Editable Arabic Comment -->
+          <div id="mecha-comment-wrap" class="ar-comment-box opacity-0 transition-opacity duration-500" style="--accent-bar: #fb923c;">
+            <p class="text-xs sm:text-sm font-medium text-white/95" data-config-text="mechatronicsComment">افردج الماده ٣٢ من ٣٠ والموضوع ده مريب</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 8: EMW & ACOUSTICS — DEEP NAVY + ELECTRIC GOLD
+           ===================================================================== -->
+      <section class="slide" data-ambient="#f59e0b" style="background: radial-gradient(circle at 50% 35%, #1e3a8a 0%, #0f172a 55%, #020617 100%);">
+        <!-- Concentric Acoustic Pressure Rings -->
+        <div class="acoustic-ring" style="animation-delay: 0s;"></div>
+        <div class="acoustic-ring" style="animation-delay: 1.1s;"></div>
+        <div class="acoustic-ring" style="animation-delay: 2.2s;"></div>
+
+        <div class="relative z-10 flex-1 flex flex-col justify-between gap-3">
+          <div>
+            <span class="anim-item d-1 inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[11px] font-bold uppercase tracking-widest">
+              🔊 Waves &amp; Resonance
+            </span>
+            <h2 class="anim-item d-2 font-display text-3xl font-extrabold mt-2 leading-tight">
+              EMW &amp; ACOUSTICS
+            </h2>
+          </div>
+
+          <!-- Lectures Split -->
+          <div class="anim-item d-2 grid grid-cols-2 gap-2.5">
+            <div class="bg-black/45 border border-blue-400/35 rounded-2xl p-3">
+              <div class="text-3xl font-display font-extrabold text-sky-300"><span class="counter" data-target="7">0</span></div>
+              <div class="text-xs font-bold text-white">EMW Lectures</div>
+            </div>
+            <div class="bg-black/45 border border-amber-400/35 rounded-2xl p-3">
+              <div class="text-3xl font-display font-extrabold text-amber-300"><span class="counter" data-target="8">0</span></div>
+              <div class="text-xs font-bold text-white">Acoustics Lectures</div>
+            </div>
+          </div>
+
+          <!-- Labs & Mid -->
+          <div class="anim-item d-3 grid grid-cols-3 gap-2">
+            <div class="bg-black/40 border border-white/15 rounded-2xl p-2.5 text-center">
+              <div class="text-2xl font-display font-extrabold text-white"><span class="counter" data-target="3">0</span></div>
+              <div class="text-[11px] text-white/75 font-semibold">Labs</div>
+            </div>
+            <div class="bg-black/40 border border-white/15 rounded-2xl p-2.5 text-center">
+              <div class="text-2xl font-display font-extrabold text-amber-300"><span class="counter" data-target="1">0</span></div>
+              <div class="text-[11px] text-white/75 font-semibold">Final Lab</div>
+            </div>
+            <div class="bg-black/40 border border-white/15 rounded-2xl p-2.5 text-center">
+              <div class="text-2xl font-display font-extrabold text-sky-300"><span class="counter" data-target="1">0</span></div>
+              <div class="text-[11px] text-white/75 font-semibold">Midterm</div>
+            </div>
+          </div>
+
+          <!-- Giant Tilted Sticker: 1 Project -> لكن بخمسين واحد -->
+          <div class="anim-item d-4 relative bg-amber-500/15 border border-amber-400/50 rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-3xl font-display font-extrabold text-amber-300"><span class="counter" data-target="1">0</span></div>
+              <div class="text-xs font-bold text-white">Project</div>
+            </div>
+            <div class="anim-item anim-pop d-5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-black font-ar font-extrabold text-sm shadow-[0_8px_25px_rgba(245,158,11,0.55)]" style="--rot: 4deg;">
+              لكن بخمسين واحد 🔥
+            </div>
+          </div>
+
+          <!-- Editable Arabic Comment -->
+          <div class="anim-item d-6 ar-comment-box" style="--accent-bar: #fbbf24;">
+            <p class="text-xs sm:text-sm font-medium text-white/95" data-config-text="emwComment">انا لسه بعمل الفورم الخامسه تقريبا </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 9: STUDENT ARCHETYPES — أنواع الطلبة في الدفعة
+           ===================================================================== -->
+      <section class="slide" data-ambient="#ec4899" style="background: linear-gradient(160deg, #3b0764 0%, #831843 52%, #111827 100%);">
+        <div class="relative z-10 flex-1 flex flex-col justify-between gap-2.5">
+          <div class="text-right font-ar">
+            <span class="anim-item d-1 inline-block px-3 py-1 rounded-full bg-pink-500/25 border border-pink-300/40 text-pink-100 text-[11px] font-bold">
+              🎭 EC28 Cast
+            </span>
+            <h2 class="anim-item d-2 text-2xl sm:text-3xl font-extrabold mt-1 text-white">
+              أنواع الطلبة في الدفعة
+            </h2>
+          </div>
+
+          <!-- 6 Archetype Cards (populated dynamically from CONFIG.archetypes) -->
+          <div id="archetypes-grid" class="grid grid-cols-2 gap-2 my-auto"></div>
+
+          <!-- Editable Arabic Comment -->
+          <div class="anim-item d-6 ar-comment-box py-2.5" style="--accent-bar: #f472b6;">
+            <p class="text-xs font-medium text-white/95" data-config-text="archetypesComment">ملهاش علاقه بس قلت اقولها، لما حد يسالني انت قسم ايه بقوله فودافنيات والكترونيات بدل اتصالات يعني</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 10: THE VILLAIN REVEAL — "السبب في خراب كل شيئ" -> "المندوبين"
+           ===================================================================== -->
+      <section class="slide" id="slide-villain" data-ambient="#ef4444" style="background: radial-gradient(circle at 50% 42%, #3f0713 0%, #09090b 68%);">
+        <div class="relative z-10 flex-1 flex flex-col justify-between py-4 text-center">
+          <div class="anim-item d-1">
+            <span class="inline-block px-3 py-1 rounded-full bg-red-500/20 border border-red-400/50 text-red-300 text-[11px] font-bold uppercase tracking-widest">
+              🚨 Plot Twist of 2026
+            </span>
+          </div>
+
+          <div class="my-auto flex flex-col items-center gap-6">
+            <h2 class="font-ar text-2xl sm:text-3xl font-extrabold text-white/90 animate-pulse">
+              السبب في خراب كل شيئ...
+            </h2>
+
+            <!-- Dramatic Suspense Reveal Stamp -->
+            <div id="villain-reveal" class="hidden">
+              <div class="px-8 py-5 rounded-3xl bg-gradient-to-br from-red-600 via-rose-600 to-amber-500 border-4 border-amber-300 shadow-[0_0_60px_rgba(239,68,68,0.85)]">
+                <div class="font-ar text-5xl sm:text-6xl font-black text-white drop-shadow-lg">
+                  المندوبين خصوصا يوسف
+                </div>
+              </div>
+              <p class="text-xs uppercase tracking-[0.25em] text-amber-300/90 font-bold mt-3">
+                CASE CLOSED • 100% CONFIRMED 
+              </p>
+            </div>
+          </div>
+
+          <!-- Editable Arabic Comment -->
+          <div id="villain-comment-wrap" class="ar-comment-box opacity-0 transition-opacity duration-500" style="--accent-bar: #ef4444;">
+            <p class="text-xs sm:text-sm font-medium text-white/95" data-config-text="villainComment">معملتش حاجة يباشا والله</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SLIDE 11: FINALE — EMOTIONAL MESSAGE TO EC28
+           ===================================================================== -->
+      <section class="slide" id="slide-finale" data-ambient="#14b8a6" style="background: linear-gradient(160deg, #0f172a 0%, #134e4a 45%, #312e81 100%);">
+        <!-- Warm Aurora Orbs -->
+        <div class="aurora-orb absolute -top-12 -left-12 w-56 h-56 rounded-full bg-teal-400/25 blur-3xl pointer-events-none"></div>
+        <div class="aurora-orb absolute bottom-12 -right-10 w-60 h-60 rounded-full bg-amber-400/20 blur-3xl pointer-events-none" style="animation-delay: 2s;"></div>
+
+        <div class="relative z-10 flex-1 flex flex-col justify-between py-2">
+          <div class="text-center">
+            <span class="anim-item d-1 inline-block px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-amber-200 text-[11px] font-bold tracking-widest uppercase">
+              ✨ That's a Wrap • 2026
+            </span>
+            <h2 class="anim-item d-2 font-ar text-3xl sm:text-4xl font-extrabold mt-3 text-white leading-snug">
+              EC28 — كل سنه وانتم طيبين
+            </h2>
+          </div>
+
+          <!-- Large Styled RTL Arabic Message Box -->
+          <div class="anim-item d-3 ar-comment-box py-5 px-5 my-auto shadow-2xl" style="--accent-bar: #fbbf24; background: rgba(10, 15, 28, 0.58);">
+            <p class="text-sm sm:text-base font-semibold text-white leading-loose" data-config-text="finaleMessage">بقالنا تلت سنين مع بعض، احنا مش بس زملاء احنا عيلة. عشنا مع بعض اوقات صعبه وظروف كتير ساعدنا بعض نعديها،كل سنه واحنا بخير وصحة ونجاح ويارب كل واحد يحقق اللي نفسه فيه.</p>
+          </div>
+
+          <div class="anim-item d-4 flex flex-col gap-2.5">
+            <button id="replay-btn" type="button"
+              class="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#1DB954] to-teal-400 text-black font-extrabold text-sm sm:text-base shadow-[0_10px_30px_rgba(29,185,84,0.4)] hover:scale-[1.02] active:scale-[0.98] transition flex items-center justify-center gap-2">
+              <span class="font-ar">إعادة العرض</span>
+              <span class="text-black/40">•</span>
+              <span>Replay Wrapped</span>
+            </button>
+            <p class="text-center text-[11px] text-white/55">Made with ❤️ for EC28 • 2026</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM NAVIGATION BAR (Prev / Counter / Next) -->
+      <footer class="absolute bottom-0 left-0 right-0 z-40 px-4 py-3 flex items-center justify-between bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none">
+        <button id="prev-btn" type="button"
+          class="pointer-events-auto px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs font-bold text-white transition flex items-center gap-1">
+          <span>‹</span> Prev
+        </button>
+
+        <span id="slide-counter" class="text-[11px] font-mono-num font-bold text-white/75 tracking-widest">
+          01 / 11
+        </span>
+
+        <button id="next-btn" type="button"
+          class="pointer-events-auto px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs font-bold text-white transition flex items-center gap-1">
+          Next <span>›</span>
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION SCRIPT & EASY-TO-EDIT CONFIG OBJECT
+       ========================================================================= -->
+  <script>
+    /**
+     * =========================================================================
+     * ✏️ EDITABLE CONFIGURATION — EDIT ALL YOUR ARABIC COMMENTS HERE!
+     * =========================================================================
+     * 1. Change `arabicFont` to your favorite: 'Alexandria', 'Cairo', 'Tajawal', 'Changa', 'Readex Pro'
+     * 2. Set `showFontPicker: false` before uploading to GitHub Pages if you want to hide the font switcher button.
+     * 3. Replace any `[✏️ ...]` placeholder below with your own Arabic jokes & comments.
+     */
+    const CONFIG = {
+      arabicFont: 'Alexandria',
+      showFontPicker: true,     // Set to false before final GitHub Pages deploy
+      autoAdvanceMs: 9500,      // Auto-advance duration per slide (ms)
+      sfxEnabled: true,         // Enable synthesized sound effects
+      sfxVolume: 0.5,           // Master SFX volume (0.0 to 1.0)
+
+      // Slide 1: Intro
+      introComment: 'كل البرامج عملتها  مجتش علينا يعني',
+
+      // Slide 2: Total Hours
+      totalHoursComment: 'الترم ١٦ ساعه قال.....',
+
+      // Slide 3: DSP
+      dspComment: 'You know what to do، المعادلات مش حفظ بس افهمها',
+
+      // Slide 4: Analog
+      analogComment: ' كل ده وانالوج امال لو كانت ديجيتال بقى ه ه ه ه',
+
+      // Slide 5: Embedded
+      embeddedComment: 'Embarcadero C++ builder',
+
+      // Slide 6: Data Structures
+      dsComment: 'يبخت اللي سجل ميكاترونكس',
+
+      // Slide 7: Mechatronics
+      mechatronicsComment: 'افردج الماده ٣٢ من ٣٠ والموضوع ده مريب',
+
+      // Slide 8: EMW & Acoustics
+      emwComment: 'انا لسه بعمل الفورم الخامسه تقريبا',
+
+      // Slide 9: Archetypes
+      archetypesComment: 'عاملها مخصوص عشان اللي في بالي',
+      archetypes: [
+        { emoji: '🙋‍♂️', title: 'معرقل المحاضرات', desc: 'اول واحد جه ف بالك، بس محترم والله الراجل عملنا لاب الانالوج' },
+        { emoji: '👻', title: 'الشبح', desc: 'في ناس بشوفها اي الفاينل بس حتى المبد مش بيجوا' },
+        { emoji: '⏰', title: 'ملك المقارنات', desc: 'ارحم نفسك بقا ده انت حافظ ايديهات الدفعه كلها' },
+        { emoji: '📉', title: 'اللي مش بيقرا الرسايل اللي بحطها ف البوست', desc: 'عايز انقذك من التعفن الدماغي والله' },
+        { emoji: '👍', title: 'شبح البروجكت', desc: 'اخر مقدرته هو "الله ينور يرجاله"' },
+        { emoji: '🦸‍♂️', title: 'المندوب الغلبان', desc: 'يارب على طول دايما نكون عند حسن ظنكم❤️' }
+      ],
+
+      // Slide 10: Villain Reveal ("المندوبين")
+      villainComment: 'احمد باسم هو دكتور doom',
+
+      // Slide 11: Final Message to EC28
+      finaleMessage: 'بقالنا تلت سنين مع بعض، احنا مش بس زملاء احنا عيلة. عشنا مع بعض اوقات صعبه وظروف كتير ساعدنا بعض نعديها،كل سنه واحنا بخير وصحة ونجاح ويارب كل واحد يحقق اللي نفسه فيه.'
+    };
+
+    /* =========================================================================
+       SYNTHESIZED WEB AUDIO API SOUND EFFECTS ENGINE (Zero External Files)
+       ========================================================================= */
+    const SFX = (function () {
+      let ctx = null;
+      let masterGain = null;
+      let enabled = CONFIG.sfxEnabled !== false;
+
+      function ensureContext() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          ctx = new AudioCtx();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = CONFIG.sfxVolume ?? 0.5;
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      // Unlock AudioContext on first user interaction
+      ['click', 'touchstart', 'keydown'].forEach((evt) => {
+        window.addEventListener(evt, () => {
+          if (enabled) ensureContext();
+        }, { once: true, passive: true });
+      });
+
+      function playTone(freq, type, duration, delay = 0, vol = 0.25, endFreq = null) {
+        const c = ensureContext();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(endFreq, 20), now + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playNoise(duration, delay = 0, vol = 0.15, filterFreq = 1200, filterType = 'bandpass') {
+        const c = ensureContext();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const bufferSize = Math.floor(c.sampleRate * duration);
+        const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const src = c.createBufferSource();
+        src.buffer = buffer;
+
+        const filter = c.createBiquadFilter();
+        filter.type = filterType;
+        filter.frequency.setValueAtTime(filterFreq, now);
+
+        const gain = c.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+        src.start(now);
+        src.stop(now + duration + 0.02);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          if (enabled) {
+            ensureContext();
+            this.click();
+          }
+          return enabled;
+        },
+
+        // UI & Transitions
+        click() {
+          playTone(680, 'triangle', 0.05, 0, 0.18, 320);
+        },
+        swipe() {
+          playNoise(0.14, 0, 0.12, 900, 'bandpass');
+          playTone(260, 'sine', 0.12, 0, 0.08, 520);
+        },
+
+        // Slide 1: Sci-fi oscilloscope power-up ping/swell
+        introPowerUp() {
+          playTone(180, 'sine', 0.45, 0, 0.22, 880);
+          playTone(440, 'triangle', 0.35, 0.12, 0.18, 1320);
+          playTone(880, 'sine', 0.3, 0.28, 0.14);
+        },
+
+        // Slide 2: Mechanical odometer tick + triumph chime
+        odometerTick() {
+          playTone(950 + Math.random() * 180, 'square', 0.025, 0, 0.06, 500);
+        },
+        triumphChime() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            playTone(f, 'triangle', 0.35, i * 0.06, 0.18);
+          });
+        },
+
+        // Slide 3: DSP — Deep ominous bass drop + glitch static + warning pulse
+        dspHorrorDrop() {
+          playTone(130, 'sawtooth', 0.85, 0, 0.32, 34);
+          playTone(65, 'sine', 0.9, 0, 0.38, 28);
+          playNoise(0.22, 0.05, 0.2, 2400, 'highpass');
+          playTone(420, 'square', 0.12, 0.35, 0.12, 380);
+          playTone(420, 'square', 0.12, 0.55, 0.12, 380);
+        },
+
+        // Slide 4: Analog — Retro sine sweep / radio tuning + PDF blips
+        analogSweep() {
+          playTone(320, 'sine', 0.45, 0, 0.2, 1280);
+          playTone(1280, 'sine', 0.25, 0.42, 0.14, 620);
+          playNoise(0.18, 0.05, 0.08, 1800, 'bandpass');
+          [0.55, 0.63, 0.71].forEach((d, i) => {
+            playTone(740 + i * 160, 'triangle', 0.06, d, 0.15);
+          });
+        },
+
+        // Slide 5: Embedded — Crisp 8-bit microcontroller boot-up arpeggio
+        embeddedBoot() {
+          const notes = [440, 554.37, 659.25, 880, 1108.73];
+          notes.forEach((f, i) => {
+            playTone(f, 'square', 0.085, i * 0.065, 0.13);
+          });
+          playTone(1318.5, 'square', 0.22, 0.35, 0.14);
+        },
+
+        // Slide 6: Data Structures — Ascending digital node-plink cascade
+        dsTreePlink() {
+          const notes = [392, 493.88, 587.33, 783.99, 987.77, 1174.66];
+          notes.forEach((f, i) => {
+            playTone(f, 'sine', 0.14, i * 0.06, 0.16);
+          });
+        },
+
+        // Slide 7: Mechatronics — Loading radar pips + comedic wah-wah-wah trombone
+        mechaLoadingPip(step = 0) {
+          playTone(620 + step * 90, 'sine', 0.07, 0, 0.14);
+        },
+        mechaWahWah() {
+          playTone(311.13, 'sawtooth', 0.26, 0, 0.18, 295);
+          playTone(293.66, 'sawtooth', 0.26, 0.28, 0.18, 278);
+          playTone(277.18, 'sawtooth', 0.26, 0.56, 0.18, 260);
+          playTone(261.63, 'sawtooth', 0.65, 0.84, 0.2, 210);
+        },
+
+        // Slide 8: EMW & Acoustics — Sonar ping with echo + heavy stamp thud
+        acousticsSonar() {
+          playTone(1046.5, 'sine', 0.45, 0, 0.22);
+          playTone(1046.5, 'sine', 0.38, 0.28, 0.11);
+          playTone(1046.5, 'sine', 0.3, 0.55, 0.05);
+        },
+        heavyStamp() {
+          playTone(140, 'triangle', 0.22, 0, 0.38, 38);
+          playNoise(0.1, 0, 0.25, 450, 'lowpass');
+        },
+
+        // Slide 9: Archetypes — Crisp card-flip whoosh/pop
+        cardFlip() {
+          playNoise(0.08, 0, 0.12, 1600, 'highpass');
+          playTone(420, 'triangle', 0.08, 0.02, 0.16, 760);
+        },
+
+        // Slide 10: Villain — Rising snare drumroll ticks + dramatic DUN-DUN-DUUUN
+        drumrollTick(intensity = 0.5) {
+          playNoise(0.045, 0, 0.1 + intensity * 0.12, 1500 + intensity * 1200, 'bandpass');
+          playTone(180 + intensity * 140, 'triangle', 0.04, 0, 0.09);
+        },
+        dunDunDuuun() {
+          [146.83, 174.61, 220].forEach((f) => playTone(f, 'sawtooth', 0.22, 0, 0.18));
+          [138.59, 164.81, 207.65].forEach((f) => playTone(f, 'sawtooth', 0.22, 0.22, 0.19));
+          [110, 130.81, 164.81, 220].forEach((f) => playTone(f, 'sawtooth', 0.95, 0.45, 0.22));
+          playTone(55, 'sine', 0.95, 0.45, 0.32);
+        },
+
+        // Slide 11: Finale — Warm major-chord shimmer + confetti pop
+        finaleShimmer() {
+          [261.63, 329.63, 392, 523.25, 659.25, 783.99].forEach((f, i) => {
+            playTone(f, 'sine', 0.85, i * 0.07, 0.14);
+          });
+        },
+        confettiPop() {
+          playNoise(0.07, 0, 0.22, 1400, 'bandpass');
+          playTone(300, 'sine', 0.09, 0, 0.18, 920);
+        }
+      };
+    })();
+
+    /* =========================================================================
+       CORE WRAPPED ENGINE
+       ========================================================================= */
+    (function () {
+      const stage = document.getElementById('story-stage');
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      const progressBarsContainer = document.getElementById('progress-bars');
+      const slideCounter = document.getElementById('slide-counter');
+      const ambientBg = document.getElementById('ambient-bg');
+
+      let currentIndex = 0;
+      let isPaused = false;
+      let progressRaf = null;
+      let progressStart = 0;
+      let elapsedBeforePause = 0;
+      let specialTimeouts = [];
+
+      // 1. Apply Arabic Font & Setup Live Font Picker
+      function setArabicFont(fontName) {
+        document.documentElement.style.setProperty('--font-ar', `'${fontName}', sans-serif`);
+        const label = document.getElementById('active-font-label');
+        if (label) label.textContent = 'الخط';
+      }
+      setArabicFont(CONFIG.arabicFont || 'Alexandria');
+
+      const fontPickerWrap = document.getElementById('font-picker-wrap');
+      const fontPickerBtn = document.getElementById('font-picker-btn');
+      const fontPickerMenu = document.getElementById('font-picker-menu');
+
+      if (!CONFIG.showFontPicker && fontPickerWrap) {
+        fontPickerWrap.classList.add('hidden');
+      } else if (fontPickerBtn && fontPickerMenu) {
+        fontPickerBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          SFX.click();
+          fontPickerMenu.classList.toggle('hidden');
+        });
+
+        fontPickerMenu.querySelectorAll('.font-opt').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            SFX.click();
+            const chosen = btn.getAttribute('data-ar-font');
+            if (chosen) setArabicFont(chosen);
+            fontPickerMenu.classList.add('hidden');
+          });
+        });
+
+        document.addEventListener('click', () => {
+          fontPickerMenu.classList.add('hidden');
+        });
+      }
+
+      // 2. Populate Editable Arabic Comments from CONFIG
+      document.querySelectorAll('[data-config-text]').forEach((el) => {
+        const key = el.getAttribute('data-config-text');
+        if (key && CONFIG[key]) {
+          el.textContent = CONFIG[key];
+        }
+      });
+
+      // Populate Archetypes Grid
+      const archetypesGrid = document.getElementById('archetypes-grid');
+      if (archetypesGrid && Array.isArray(CONFIG.archetypes)) {
+        archetypesGrid.innerHTML = CONFIG.archetypes.map((item, idx) => `
+          <div class="archetype-card cursor-pointer active:scale-95 transition-transform anim-item anim-flip d-${(idx % 5) + 2} bg-black/40 border border-white/15 rounded-2xl p-2.5 text-right font-ar backdrop-blur-sm">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xl">${item.emoji}</span>
+              <span class="text-xs font-extrabold text-pink-200">${item.title}</span>
+            </div>
+            <p class="text-[11px] text-white/85 leading-snug">${item.desc}</p>
+          </div>
+        `).join('');
+
+        archetypesGrid.querySelectorAll('.archetype-card').forEach((card) => {
+          card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            SFX.cardFlip();
+          });
+        });
+      }
+
+      // 3. Build Top Progress Segments
+      const progressFills = [];
+      progressBarsContainer.innerHTML = '';
+      for (let i = 0; i < totalSlides; i++) {
+        const seg = document.createElement('div');
+        seg.className = 'progress-segment';
+        const fill = document.createElement('div');
+        fill.className = 'progress-fill';
+        seg.appendChild(fill);
+        progressBarsContainer.appendChild(seg);
+        progressFills.push(fill);
+      }
+
+      // 4. Kinetic Odometer Number Counter
+      function animateCounters(slideEl, withTicks = false) {
+        const counters = slideEl.querySelectorAll('.counter');
+        let lastTickTime = 0;
+        counters.forEach((el, idx) => {
+          const target = parseFloat(el.getAttribute('data-target'));
+          const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+          const duration = 1100;
+          const startTime = performance.now();
+
+          function tick(now) {
+            const progress = Math.min((now - startTime) / duration, 1);
+            const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+            const currentVal = target * eased;
+            el.textContent = decimals > 0 ? currentVal.toFixed(decimals) : Math.round(currentVal);
+
+            if (withTicks && idx === 0 && progress < 0.95 && now - lastTickTime > 75) {
+              SFX.odometerTick();
+              lastTickTime = now;
+            }
+            if (progress < 1) {
+              requestAnimationFrame(tick);
+            } else if (withTicks && idx === 0) {
+              SFX.triumphChime();
+            }
+          }
+          el.textContent = decimals > 0 ? (0).toFixed(decimals) : '0';
+          requestAnimationFrame(tick);
+        });
+      }
+
+      // 5. Animate Horizontal Bars
+      function animateBars(slideEl) {
+        const bars = slideEl.querySelectorAll('.bar-fill');
+        bars.forEach((bar) => {
+          bar.style.width = '0%';
+          const targetW = bar.getAttribute('data-width') || '0%';
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              bar.style.width = targetW;
+            }, 120);
+          });
+        });
+      }
+
+      // 6. Lightweight Canvas Confetti System
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiParticles = [];
+      let confettiAnimating = false;
+
+      function resizeConfettiCanvas() {
+        const rect = stage.getBoundingClientRect();
+        confettiCanvas.width = rect.width;
+        confettiCanvas.height = rect.height;
+      }
+      window.addEventListener('resize', resizeConfettiCanvas);
+      resizeConfettiCanvas();
+
+      function fireConfetti(colors, count = 60) {
+        resizeConfettiCanvas();
+        const w = confettiCanvas.width;
+        const h = confettiCanvas.height;
+        for (let i = 0; i < count; i++) {
+          confettiParticles.push({
+            x: w * 0.5 + (Math.random() - 0.5) * w * 0.35,
+            y: h * 0.42 + (Math.random() - 0.5) * 40,
+            vx: (Math.random() - 0.5) * 9,
+            vy: (Math.random() - 1.15) * 10,
+            size: 5 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25,
+            alpha: 1
+          });
+        }
+        if (!confettiAnimating) {
+          confettiAnimating = true;
+          requestAnimationFrame(renderConfetti);
+        }
+      }
+
+      function renderConfetti() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiParticles = confettiParticles.filter((p) => p.alpha > 0.02 && p.y < confettiCanvas.height + 30);
+
+        confettiParticles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.24;
+          p.vx *= 0.99;
+          p.rot += p.vrot;
+          p.alpha -= 0.012;
+
+          confettiCtx.save();
+          confettiCtx.globalAlpha = Math.max(p.alpha, 0);
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate(p.rot);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          confettiCtx.restore();
+        });
+
+        if (confettiParticles.length > 0) {
+          requestAnimationFrame(renderConfetti);
+        } else {
+          confettiAnimating = false;
+        }
+      }
+
+      // 7. Special Slide Choreography & SFX
+      function clearSpecialTimeouts() {
+        specialTimeouts.forEach((id) => clearTimeout(id));
+        specialTimeouts = [];
+      }
+
+      function triggerSpecialAnimations(index) {
+        clearSpecialTimeouts();
+
+        // Slide-specific Sound Effects
+        if (index === 2) SFX.dspHorrorDrop();
+        else if (index === 3) SFX.analogSweep();
+        else if (index === 4) SFX.embeddedBoot();
+        else if (index === 5) SFX.dsTreePlink();
+        else if (index === 7) {
+          SFX.acousticsSonar();
+          specialTimeouts.push(setTimeout(() => SFX.heavyStamp(), 550));
+        } else if (index === 8) {
+          [0, 120, 240].forEach((d) => {
+            specialTimeouts.push(setTimeout(() => SFX.cardFlip(), d));
+          });
+        }
+
+        // Slide 7 (index 6): Mechatronics Loading -> Glitch Reveal
+        if (index === 6) {
+          const loadingEl = document.getElementById('mecha-loading');
+          const revealEl = document.getElementById('mecha-reveal');
+          const barEl = document.getElementById('mecha-bar');
+          const pctEl = document.getElementById('mecha-pct');
+          const commentEl = document.getElementById('mecha-comment-wrap');
+
+          loadingEl.classList.remove('hidden');
+          revealEl.classList.add('hidden');
+          revealEl.classList.remove('villain-slam');
+          commentEl.classList.add('opacity-0');
+          barEl.style.width = '12%';
+          pctEl.textContent = '12%';
+
+          // Radar loading pips
+          [0, 350, 700, 1050, 1400].forEach((delay, step) => {
+            specialTimeouts.push(setTimeout(() => SFX.mechaLoadingPip(step), delay));
+          });
+
+          specialTimeouts.push(setTimeout(() => {
+            barEl.style.width = '99%';
+            pctEl.textContent = '99%';
+          }, 150));
+
+          specialTimeouts.push(setTimeout(() => {
+            loadingEl.classList.add('hidden');
+            revealEl.classList.remove('hidden');
+            revealEl.classList.add('villain-slam');
+            commentEl.classList.remove('opacity-0');
+            SFX.mechaWahWah();
+          }, 1750));
+        }
+
+        // Slide 10 (index 9): Villain Reveal ("المندوبين")
+        if (index === 9) {
+          const revealEl = document.getElementById('villain-reveal');
+          const commentEl = document.getElementById('villain-comment-wrap');
+          revealEl.classList.add('hidden');
+          revealEl.classList.remove('villain-slam');
+          commentEl.classList.add('opacity-0');
+
+          // Rising snare drumroll ticks
+          const drumDelays = [100, 260, 400, 520, 620, 710, 790, 860, 920, 970];
+          drumDelays.forEach((delay, idx) => {
+            specialTimeouts.push(setTimeout(() => SFX.drumrollTick(idx / drumDelays.length), delay));
+          });
+
+          specialTimeouts.push(setTimeout(() => {
+            revealEl.classList.remove('hidden');
+            revealEl.classList.add('villain-slam');
+            commentEl.classList.remove('opacity-0');
+            SFX.dunDunDuuun();
+            fireConfetti(['#ef4444', '#fbbf24', '#ffffff'], 45);
+          }, 1050));
+        }
+
+        // Slide 11 (index 10): Finale Confetti Burst
+        if (index === 10) {
+          SFX.finaleShimmer();
+          specialTimeouts.push(setTimeout(() => {
+            SFX.confettiPop();
+            fireConfetti(['#1DB954', '#fbbf24', '#2dd4bf', '#f472b6', '#ffffff'], 85);
+          }, 350));
+        }
+      }
+
+      // 8. Progress Timer & Slide Navigation
+      function stopProgressTimer() {
+        if (progressRaf) {
+          cancelAnimationFrame(progressRaf);
+          progressRaf = null;
+        }
+      }
+
+      function runProgressTimer() {
+        stopProgressTimer();
+        if (isPaused) return;
+        const duration = CONFIG.autoAdvanceMs || 9500;
+        progressStart = performance.now() - elapsedBeforePause;
+
+        function step(now) {
+          if (isPaused) return;
+          const elapsed = now - progressStart;
+          const pct = Math.min((elapsed / duration) * 100, 100);
+          progressFills[currentIndex].style.width = pct + '%';
+
+          if (elapsed >= duration) {
+            if (currentIndex < totalSlides - 1) {
+              goToSlide(currentIndex + 1);
+            }
+          } else {
+            progressRaf = requestAnimationFrame(step);
+          }
+        }
+        progressRaf = requestAnimationFrame(step);
+      }
+
+      function goToSlide(index, isInitial = false) {
+        if (index < 0) index = 0;
+        if (index >= totalSlides) index = totalSlides - 1;
+
+        if (!isInitial && index !== currentIndex) {
+          SFX.swipe();
+        }
+
+        currentIndex = index;
+        elapsedBeforePause = 0;
+        stopProgressTimer();
+
+        slides.forEach((s, i) => {
+          s.classList.toggle('active', i === currentIndex);
+          if (i === currentIndex) s.scrollTop = 0;
+        });
+
+        const segments = progressBarsContainer.children;
+        for (let i = 0; i < totalSlides; i++) {
+          segments[i].classList.toggle('done', i < currentIndex);
+          if (i < currentIndex) {
+            progressFills[i].style.width = '100%';
+          } else if (i > currentIndex) {
+            progressFills[i].style.width = '0%';
+          } else {
+            progressFills[i].style.width = '0%';
+          }
+        }
+
+        const activeSlide = slides[currentIndex];
+        const ambientColor = activeSlide.getAttribute('data-ambient') || '#1DB954';
+        document.documentElement.style.setProperty('--ambient-color', ambientColor);
+        if (ambientBg) {
+          ambientBg.style.background = `radial-gradient(circle at 50% 45%, ${ambientColor} 0%, #050507 72%)`;
+        }
+
+        slideCounter.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+
+        animateCounters(activeSlide, currentIndex === 1);
+        animateBars(activeSlide);
+        triggerSpecialAnimations(currentIndex);
+        runProgressTimer();
+      }
+
+      // 9. Controls: Buttons, Pause/Play, Mute/Unmute, Keyboard, Tap Zones & Touch Swipe
+      document.getElementById('prev-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        SFX.click();
+        goToSlide(currentIndex - 1);
+      });
+      document.getElementById('next-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        SFX.click();
+        goToSlide(currentIndex + 1);
+      });
+      document.getElementById('start-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        SFX.introPowerUp();
+        goToSlide(1);
+      });
+      document.getElementById('replay-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        SFX.introPowerUp();
+        goToSlide(0);
+      });
+
+      const pauseBtn = document.getElementById('pause-btn');
+      const iconPause = document.getElementById('icon-pause');
+      const iconPlay = document.getElementById('icon-play');
+
+      function togglePause() {
+        isPaused = !isPaused;
+        SFX.click();
+        iconPause.classList.toggle('hidden', isPaused);
+        iconPlay.classList.toggle('hidden', !isPaused);
+        if (isPaused) {
+          elapsedBeforePause = performance.now() - progressStart;
+          stopProgressTimer();
+        } else {
+          runProgressTimer();
+        }
+      }
+      pauseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePause();
+      });
+
+      // Sound Effects Mute/Unmute Toggle
+      const sfxBtn = document.getElementById('sfx-btn');
+      const iconSfxOn = document.getElementById('icon-sfx-on');
+      const iconSfxOff = document.getElementById('icon-sfx-off');
+      function updateSfxIcons() {
+        const on = SFX.isEnabled();
+        iconSfxOn.classList.toggle('hidden', !on);
+        iconSfxOff.classList.toggle('hidden', on);
+      }
+      updateSfxIcons();
+      sfxBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        SFX.toggle();
+        updateSfxIcons();
+      });
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') goToSlide(currentIndex + 1);
+        else if (e.key === 'ArrowLeft') goToSlide(currentIndex - 1);
+        else if (e.key === ' ') {
+          e.preventDefault();
+          togglePause();
+        }
+      });
+
+      // Tap Left / Right Zones on Stage
+      stage.addEventListener('click', (e) => {
+        if (e.target.closest('button') || e.target.closest('#font-picker-menu') || e.target.closest('.archetype-card')) {
+          return;
+        }
+        const rect = stage.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        if (clickX < rect.width * 0.35) {
+          goToSlide(currentIndex - 1);
+        } else {
+          goToSlide(currentIndex + 1);
+        }
+      });
+
+      // Touch Swipe Support
+      let touchStartX = 0;
+      let touchStartY = 0;
+      stage.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+        touchStartY = e.changedTouches[0].clientY;
+      }, { passive: true });
+
+      stage.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) goToSlide(currentIndex + 1);
+          else goToSlide(currentIndex - 1);
+        }
+      }, { passive: true });
+
+      // Initialize Slide 1
+      window.onload = function () {
+        goToSlide(0, true);
+      };
+    })();
+  </script>
+</body>
+</html>
